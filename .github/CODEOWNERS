@@ -1,0 +1,12 @@
+# CODEOWNERS for woodpatch-ios-core (BOS #6311, proposed by frontend-ios for Chris to approve here).
+#
+# Chris must approve any change to:
+#   - CI (.github/**, which includes this file itself, so ownership can't be dropped quietly);
+#   - the source-character guard (Trojan Source) and its test: what it refuses is a security rule,
+#     and weakening the test weakens the guard it pins.
+# Enforcement needs a ruleset on main requiring code-owner review (citadel adds it, as on the
+# till and the softphone); until then this file names the owner but GitHub doesn't block on it.
+
+/.github/                         @chrisgrulau
+/scripts/check-source-chars.py    @chrisgrulau
+/scripts/tests/                   @chrisgrulau
