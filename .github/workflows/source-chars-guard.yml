@@ -1,0 +1,75 @@
+# source-chars-guard: no raw invisible or bidi character in any tracked text file (BOS #6311,
+# ios-core's port of pos-app's BOS #6309 guard; Trojan Source, CVE-2021-42574).
+# scripts/check-source-chars.py refuses Unicode Cf (bidi controls U+202A-202E and
+# U+2066-2069, zero-widths, BOM, ...), Zl, Zp, every control other than tab, LF and CR, a CR
+# without LF, and a text file that isn't UTF-8, in Sources/, Tests/ and scripts/ (the till and the softphone vendor Sources/).
+#
+# The JUDGE comes from the BASE ref, so a PR can't loosen what it refuses: the guard is taken
+# from the PR's base commit (the pushed commit itself on a push to main), never from the PR.
+# The one exception is the PR that ADDS the guard: its base has none, so that PR alone is
+# judged by its own copy (the bootstrap rule of pos-app's vendor-check). A base without the
+# guard and a change without it fails.
+#
+# The guard's own mutant test (scripts/tests/source-chars-test.sh) runs from the change,
+# as on pos-app (reviewer S2 on pos-app #186): it only proves the guard has teeth, so a PR
+# that weakened the test still faces the base ref's guard. The test and the guard are
+# code-owner paths (CODEOWNERS), so either change waits for Chris.
+#
+# Hardening as the softphone's and the till's guards:
+# - triggers: pull_request + push to main ONLY (never pull_request_target / workflow_run);
+# - permissions: contents: read; no secrets, no environments;
+# - checkouts pinned by full commit SHA, credentials not persisted;
+# - a GitHub-HOSTED runner, so PR-head code never runs on ours;
+# - fails closed: a missing guard fails the job.
+# Keep the job name stable: "source-chars-guard".
+name: source-chars-guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  source-chars-guard:
+    name: source-chars-guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout the change (pinned)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: change
+          persist-credentials: false
+      - name: Checkout the judge (base ref)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: judge
+          persist-credentials: false
+      # Unicode categories come from this Python's unicodedata, and the tables move between
+      # versions, so the run records which ones judged it (reviewer, BOS #6311).
+      - name: The judge's Python and Unicode versions
+        run: python3 -I -c 'import sys, unicodedata; print("python", sys.version.split()[0], "unicode", unicodedata.unidata_version)'
+      - name: No raw invisible or bidi characters in source (base ref's guard)
+        working-directory: change
+        run: |
+          guard="$GITHUB_WORKSPACE/judge/scripts/check-source-chars.py"
+          if [ -f "$guard" ]; then
+            cp "$guard" "$RUNNER_TEMP/source-chars.py"
+          elif [ -f scripts/check-source-chars.py ]; then
+            # Bootstrap only: the base predates the guard, and this change adds it.
+            echo "::warning::the base ref has no source-character guard yet; this change, which adds it, is judged by its own copy"
+            cp scripts/check-source-chars.py "$RUNNER_TEMP/source-chars.py"
+          else
+            echo "::error::neither the base ref nor the change has scripts/check-source-chars.py"
+            exit 1
+          fi
+          python3 -I "$RUNNER_TEMP/source-chars.py" .
+      - name: The source-character guard's own test (mutants)
+        working-directory: change
+        run: |
+          test -f scripts/tests/source-chars-test.sh || { echo "::error::scripts/tests/source-chars-test.sh is missing"; exit 1; }
+          bash scripts/tests/source-chars-test.sh
