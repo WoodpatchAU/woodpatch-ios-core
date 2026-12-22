@@ -75,11 +75,11 @@ public enum BrandAccent {
         let levels: [UIUserInterfaceLevel] = [.base, .elevated]
         return colors.flatMap { color in
             levels.map { level in
-                brand(color.resolvedColor(with: UITraitCollection(traitsFrom: [
-                    UITraitCollection(userInterfaceStyle: dark ? .dark : .light),
-                    UITraitCollection(userInterfaceLevel: level),
-                    UITraitCollection(accessibilityContrast: high ? .high : .normal),
-                ])))
+                brand(color.resolvedColor(with: UITraitCollection { traits in
+                    traits.userInterfaceStyle = dark ? .dark : .light
+                    traits.userInterfaceLevel = level
+                    traits.accessibilityContrast = high ? .high : .normal
+                }))
             }
         }
     }
