@@ -124,7 +124,8 @@ regenerating them would only prove the code agrees with itself.
   and a FILL (text or a glyph on the brand colour) keeps `primary`/`primaryDark` with `onPrimary`.
   Light mode derives too, as the till does: a brand that already reads is unchanged. Ported byte for
   byte from the till's `BrandAccent`; `Tests/WoodpatchCoreTests/Fixtures/brand-accent-vectors-v1.json`
-  is asserted by both apps' suites, so a change to the algorithm changes the file in the same PR.
+  is asserted by this package's suite, so a change to the algorithm changes the file in the same PR.
+  The apps vendor the sources only, not this file.
   The AccentColor colorset is still each app's build-time asset: anything iOS draws from it before
   the app's runtime tint (launch screen, widgets, extensions, the Watch) is the app's to check.
 - **v1.13, `JSONCoding`** (BOS #5481, the reviewer's efficiency audit). `decoder()` built a fresh

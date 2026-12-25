@@ -3,7 +3,7 @@
 // the reviewer's points): the same hue and chroma (OKLab), only the lightness moved, just far
 // enough for 4.5:1 on EVERY surface of that mode, base and elevated, and 7:1 on Increase
 // Contrast's own surfaces. Ported from the till's BrandAccentTests (pos-app #150 at 389de7e),
-// plus the shared vector file both apps assert, and the theme's resolved accent.
+// plus the shared vector file, and the theme's resolved accent.
 // The colours here are samples, never a tenant's; built from data, never typed as components.
 
 import Foundation
